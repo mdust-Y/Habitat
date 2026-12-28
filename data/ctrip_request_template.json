@@ -1,0 +1,102 @@
+{
+  "hotelIdFilter": {
+    "hotelAldyShown": []
+  },
+  "extension": [
+    {
+      "name": "EnableProductId",
+      "value": "T"
+    }
+  ],
+  "destination": {
+    "type": 1,
+    "geo": {
+      "cityId": 28,
+      "countryId": 1
+    },
+    "keyword": {
+      "word": ""
+    }
+  },
+  "date": {
+    "dateType": 1,
+    "dateInfo": {
+      "checkInDate": "20261228",
+      "checkOutDate": "20261229",
+      "offset": 0
+    },
+    "flexibleDateOptions": {}
+  },
+  "filters": [
+    {
+      "filterId": "80|2",
+      "type": "80",
+      "value": "2",
+      "title": ""
+    },
+    {
+      "filterId": "29|1",
+      "type": "29",
+      "value": "1|1",
+      "subType": "2"
+    }
+  ],
+  "extraFilter": {
+    "childInfoItems": [],
+    "ctripMainLandBDCoordinate": true,
+    "sessionId": "",
+    "extendableParams": {
+      "tripWalkDriveSwitch": "T"
+    }
+  },
+  "paging": {
+    "pageCode": "10650171192",
+    "pageSize": 10,
+    "pageIndex": 1
+  },
+  "roomQuantity": 1,
+  "meta": {
+    "showMetaHotel": false,
+    "mpRoom": [
+      {}
+    ],
+    "tpRoom": [],
+    "minCurr": "",
+    "hasAidInUrl": false
+  },
+  "head": {
+    "platform": "PC",
+    "cver": "0",
+    "cid": "1798433406176.ab99a4g8OFBG",
+    "bu": "HBU",
+    "group": "ctrip",
+    "aid": "",
+    "sid": "",
+    "ouid": "",
+    "locale": "zh-CN",
+    "timezone": "8",
+    "currency": "CNY",
+    "pageId": "10650171192",
+    "vid": "1798433406176.ab99a4g8OFBG",
+    "guid": "",
+    "isSSR": true,
+    "extension": [
+      {
+        "name": "cityId",
+        "value": "28"
+      },
+      {
+        "name": "checkIn",
+        "value": ""
+      },
+      {
+        "name": "checkOut",
+        "value": ""
+      },
+      {
+        "name": "region",
+        "value": "CN"
+      }
+    ]
+  }
+}

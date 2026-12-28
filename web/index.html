@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="栖点：在北京、上海、广州、昆明、成都、绵阳六座城市中切换工作城市，输入参访单位并加入默认交通枢纽，先筛酒店口碑，再按真实驾车路程由近到远推荐酒店。">
+  <meta name="theme-color" content="#f3efe6">
+  <title>栖点 · 多城市企业参访酒店决策</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="page-grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="栖点首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="12" fill="#1F2C26"/>
+            <path d="M9 27.5C13 21 16.5 24 20 19.5C23.5 15 27 18 31 11.5" stroke="#DCE5D9" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="2.2 3.3"/>
+            <circle cx="11" cy="15.5" r="2.4" fill="#E56A48"/>
+            <circle cx="29" cy="27" r="2.4" fill="#79A89A"/>
+            <path d="M22 28.5c-4.4-3.7-6.7-6.3-6.7-9.7a6.7 6.7 0 0113.4 0c0 3.4-2.3 6-6.7 9.7z" fill="#F7F2E6"/>
+            <circle cx="22" cy="18.8" r="2.35" fill="#D75B3D"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>栖点</strong>
+          <small>QIDIAN · STAY NEAR</small>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <span class="service-pill" id="service-pill"><i></i><span>本地服务已连接</span></span>
+        <button class="text-btn top-help" id="help-btn" type="button" aria-expanded="false" aria-controls="method-panel">排序说明</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span id="hero-city-name">成都</span><i></i><em>当前城市 · 企业参访住宿决策</em></p>
+        <h1 id="hero-title">把酒店，选在<br><em>行程的重心。</em></h1>
+        <p class="hero-lead">输入要拜访的单位名称，地址会自动带入；栖点会先筛掉口碑不达标的酒店，再按真实驾车路程由近到远，给你一份经得起推敲的住宿名单。</p>
+        <div class="hero-facts" aria-label="工具特点">
+          <span>真实酒店口碑</span>
+          <span>实际路网距离</span>
+          <span>单城市独立推荐</span>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg class="hero-svg" viewBox="0 0 560 390" fill="none">
+          <defs>
+            <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle cx="1.4" cy="1.4" r="1.2" fill="#1F2C26" opacity=".12"/>
+            </pattern>
+            <linearGradient id="route-gradient" x1="200" y1="80" x2="492" y2="315" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2F6660"/>
+              <stop offset=".5" stop-color="#1F2C26"/>
+              <stop offset="1" stop-color="#D75B3D"/>
+            </linearGradient>
+            <filter id="pin-shadow" x="-40%" y="-40%" width="180%" height="190%">
+              <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#1F2C26" flood-opacity=".24"/>
+            </filter>
+          </defs>
+          <rect x="22" y="20" width="516" height="348" rx="174" fill="#FFFDF8" opacity=".6"/>
+          <rect x="22" y="20" width="516" height="348" rx="174" fill="url(#dot-grid)"/>
+          <circle cx="374" cy="192" r="150" stroke="#1F2C26" stroke-opacity=".08"/>
+          <circle cx="374" cy="192" r="116" stroke="#1F2C26" stroke-opacity=".08" stroke-dasharray="3 8"/>
+          <circle cx="374" cy="192" r="78" stroke="#1F2C26" stroke-opacity=".07"/>
+          <path d="M54 289C116 246 158 314 224 264C278 223 301 249 349 229C411 203 433 144 513 156" stroke="#D75B3D" stroke-opacity=".15" stroke-width="20" stroke-linecap="round"/>
+          <path d="M72 133C128 152 136 96 199 104C241 109 277 135 296 164" stroke="#2F6660" stroke-opacity=".13" stroke-width="13" stroke-linecap="round"/>
+          <path class="art-route" d="M374 191C329 160 289 109 216 101" stroke="url(#route-gradient)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 9"/>
+          <path class="art-route art-route-2" d="M374 191C413 139 454 128 488 112" stroke="url(#route-gradient)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 9"/>
+          <path class="art-route art-route-3" d="M374 191C426 238 444 294 406 319" stroke="url(#route-gradient)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 9"/>
+
+          <g class="art-node" transform="translate(216 101)">
+            <circle r="10.5" fill="#2F6660"/>
+            <circle r="18" stroke="#2F6660" stroke-opacity=".25"/>
+            <text y="4" text-anchor="middle">A</text>
+          </g>
+          <g class="art-node art-node-2" transform="translate(488 112)">
+            <circle r="10.5" fill="#2F6660"/>
+            <circle r="18" stroke="#2F6660" stroke-opacity=".25"/>
+            <text y="4" text-anchor="middle">B</text>
+          </g>
+          <g class="art-node art-node-3" transform="translate(406 319)">
+            <circle r="10.5" fill="#2F6660"/>
+            <circle r="18" stroke="#2F6660" stroke-opacity=".25"/>
+            <text y="4" text-anchor="middle">C</text>
+          </g>
+
+          <g class="art-pin" transform="translate(374 191)" filter="url(#pin-shadow)">
+            <circle class="pin-pulse" r="34" fill="#D75B3D" opacity=".16"/>
+            <circle r="29" fill="#D75B3D" opacity=".12"/>
+            <path d="M0-29C-16-29-27-17-27-2C-27 18 0 38 0 38C0 38 27 18 27-2C27-17 16-29 0-29Z" fill="#D75B3D"/>
+            <circle cy="-3" r="13" fill="#FFF8EA"/>
+            <text class="pin-text" y="2" text-anchor="middle">住</text>
+          </g>
+
+          <g class="art-label" transform="translate(388 52)">
+            <rect width="106" height="33" rx="16.5" fill="#FFFDF8" stroke="#1F2C26" stroke-opacity=".1"/>
+            <text x="16" y="21">酒店在行程重心</text>
+          </g>
+          <g class="art-compass" transform="translate(470 300)">
+            <circle r="26" stroke="#1F2C26" stroke-opacity=".18"/>
+            <path d="M0-17L5.5 5L0 1L-5.5 5L0-17Z" fill="#1F2C26"/>
+            <text x="0" y="-32" text-anchor="middle">N</text>
+          </g>
+          <text class="art-note" x="418" y="349" text-anchor="middle">位置关系示意</text>
+        </svg>
+        <div class="art-caption"><i></i><span>先看口碑，再量路程</span></div>
+      </div>
+    </section>
+
+    <section class="city-bar" aria-labelledby="city-switcher-title">
+      <div class="city-bar-copy">
+        <p class="eyebrow"><span>CITY WORKSPACE</span><i></i><em>单城市工作区</em></p>
+        <div class="city-bar-heading">
+          <h2 id="city-switcher-title">当前城市 <span id="city-current-name">成都</span></h2>
+          <span class="city-bar-count" id="city-current-summary">读取中…</span>
+        </div>
+        <p class="city-bar-note">同一时间只查看一座城市；切换后新增单位默认归入该城市，其他城市的数据会保留。默认交通枢纽参与距离排序，可随时删改。</p>
+      </div>
+      <div class="city-switcher" id="city-switcher" role="group" aria-label="选择当前城市"></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel setup-panel" aria-labelledby="setup-title">
+        <div class="panel-head">
+          <span class="step-index">01</span>
+          <div>
+            <h2 id="setup-title">参访单位</h2>
+            <p>当前城市：<span id="setup-city-name">成都</span> · 自动查址</p>
+          </div>
+          <button class="records-btn" id="records-btn" type="button" title="查看已保存的输入记录">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.8h8.2l1.8 1.8v10.6H4z"/><path d="M6.3 2.8v3.5h5V2.8M6.3 10.6h5.4M6.3 13h3.7"/></svg>
+            <span>记录</span>
+            <span class="records-count" id="records-count">0</span>
+          </button>
+        </div>
+
+        <form id="unit-form" class="unit-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="unit-name">单位名称 <span class="label-optional">输入后自动查地址</span></label>
+            <input id="unit-name" name="unit-name" type="text" maxlength="80" placeholder="输入单位全称，如：通威股份有限公司" aria-describedby="form-hint name-lookup" autocomplete="off">
+          </div>
+          <div class="field-pair">
+            <div class="field field-city">
+              <label for="unit-city">当前城市</label>
+              <div class="select-wrap">
+                <select id="unit-city" name="unit-city">
+                  <option value="chengdu">成都</option>
+                  <option value="mianyang">绵阳</option>
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </div>
+            </div>
+            <div class="field field-address">
+              <label for="unit-address">单位地址</label>
+              <input id="unit-address" name="unit-address" type="text" maxlength="120" placeholder="根据名称自动填入，也可手动修改">
+            </div>
+          </div>
+          <div class="name-lookup" id="name-lookup" role="status" aria-live="polite" hidden></div>
+          <p id="form-hint" class="field-hint">输入单位全称后自动填入地址；匹配到多个地址时会提供列表选择。</p>
+          <button class="btn btn-dark btn-block" id="locate-btn" type="submit">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17s5.2-4.7 5.2-9.2A5.2 5.2 0 004.8 7.8C4.8 12.3 10 17 10 17z"/><circle cx="10" cy="7.7" r="1.8"/></svg>
+            <span>定位地址</span>
+          </button>
+          <div class="inline-error" id="locate-error" role="alert" hidden></div>
+          <details class="manual-box" id="manual-box">
+            <summary>定位不到？手动填写坐标</summary>
+            <div class="manual-row">
+              <input id="manual-coords" type="text" inputmode="decimal" placeholder="纬度, 经度（例 30.5723, 104.0665）" aria-label="手动坐标，纬度逗号经度">
+              <button class="btn btn-outline btn-small" id="manual-add-btn" type="button">用坐标添加</button>
+            </div>
+          </details>
+        </form>
+
+        <div id="candidate-panel" class="candidate-panel" hidden aria-live="polite"></div>
+
+        <div class="unit-list-head">
+          <div class="unit-list-title">
+            <h3>已添加 <span id="unit-count">0</span></h3>
+            <div class="unit-list-meta">
+              <span id="unit-summary">0 家参访单位 · 0 个交通枢纽</span>
+              <button class="unit-restore-link" id="restore-hubs-btn" type="button" hidden>恢复默认枢纽</button>
+            </div>
+          </div>
+          <div class="unit-list-actions">
+            <button class="text-btn" id="save-record-btn" type="button" disabled title="把当前输入保存为一条记录">保存记录</button>
+            <button class="text-btn" id="load-sample-btn" type="button">载入示例</button>
+            <button class="text-btn text-danger" id="clear-units-btn" type="button">清空</button>
+          </div>
+        </div>
+        <details class="weights-panel" id="weights-panel" hidden>
+          <summary class="weights-summary">
+            <span class="weights-summary-copy">
+              <span class="weights-icon" aria-hidden="true">
+                <svg viewBox="0 0 18 18"><path d="M2.8 5h6.4M12.6 5h2.6M2.8 9h2M7.8 9h7.4M2.8 13h7.8M14 13h1.2"/><circle cx="10.8" cy="5" r="1.6"/><circle cx="5.8" cy="9" r="1.6"/><circle cx="12.4" cy="13" r="1.6"/></svg>
+              </span>
+              <span class="weights-summary-text">
+                <span class="weights-title">节点权重</span>
+                <span class="weights-summary-note" id="weights-summary">默认 1.0 · 点击展开</span>
+              </span>
+            </span>
+            <svg class="weights-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+          </summary>
+          <div class="weights-body">
+            <p class="weights-note">每个点位的单程距离先乘权重再求和。默认 <b>1.0</b>；<b>0</b> 表示不计入距离合计，但仍保留该点位。预计在途时间不乘权重。</p>
+            <div class="weight-list" id="weight-list"></div>
+            <div class="weights-foot">
+              <span class="weights-hint">可调范围 0–5 · 步长 0.1</span>
+              <button class="weights-reset" id="weights-reset" type="button">全部恢复 1.0</button>
+            </div>
+          </div>
+        </details>
+        <div id="unit-empty" class="unit-empty">
+          <span class="empty-orbit" aria-hidden="true"></span>
+          <p>还没有参访单位</p>
+          <small>添加第一家参访单位，或恢复默认交通枢纽。</small>
+        </div>
+        <div id="unit-list" class="unit-list" aria-live="polite"></div>
+      </aside>
+
+      <div class="content-column">
+        <section class="panel prefs-panel" aria-labelledby="prefs-title">
+          <div class="prefs-head">
+            <div class="panel-head">
+              <span class="step-index">02</span>
+              <div>
+                <h2 id="prefs-title">口碑门槛</h2>
+                <p>先过滤，再按路程排序</p>
+              </div>
+            </div>
+            <span class="prefs-chip">评分 + 点评数，同时达标</span>
+          </div>
+
+          <div class="prefs-grid">
+            <div class="pref">
+              <div class="pref-label">
+                <label for="min-rating">最低评分</label>
+                <output id="min-rating-value" for="min-rating">4.5</output>
+              </div>
+              <input class="range" type="range" id="min-rating" min="4.0" max="4.9" step="0.1" value="4.5">
+              <div class="range-scale"><span>4.0</span><span>4.5</span><span>4.9</span></div>
+            </div>
+            <div class="pref">
+              <div class="pref-label">
+                <label for="min-reviews">最少点评数</label>
+                <output id="min-reviews-value" for="min-reviews">30 条</output>
+              </div>
+              <input class="range" type="range" id="min-reviews" min="0" max="300" step="10" value="30">
+              <div class="range-scale"><span>不限</span><span>150</span><span>300+</span></div>
+            </div>
+            <div class="pref pref-compact">
+              <label for="top-n">展示数量</label>
+              <div class="select-wrap">
+                <select id="top-n">
+                  <option value="5">前 5 家</option>
+                  <option value="8">前 8 家</option>
+                  <option value="10" selected>前 10 家</option>
+                  <option value="15">前 15 家</option>
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="prefs-foot">
+            <label class="check">
+              <input type="checkbox" id="refresh-toggle">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>忽略缓存，刷新酒店数据</span>
+            </label>
+            <button class="btn btn-primary search-btn" id="search-btn" type="button">
+              <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9.5" cy="9.5" r="5.7"/><path d="M14 14l4.3 4.3"/></svg>
+              <span class="search-label">开始寻找栖点</span>
+              <span class="search-kicker">先口碑 · 后路程</span>
+            </button>
+          </div>
+
+          <div class="rule-line">
+            <span class="rule-glyph" aria-hidden="true">↗</span>
+            <p>排序口径：到当前城市各参访单位及交通枢纽的<strong>加权单程距离合计</strong>由近到远；节点权重默认 1.0，可在单位列表“节点权重”中调整；预计在途不乘权重。路程相同时，评分高者优先。</p>
+          </div>
+        </section>
+
+        <section class="method-panel" id="method-panel" hidden>
+          <div class="method-grid">
+            <div>
+              <span class="method-num">①</span>
+              <h3>先过口碑关</h3>
+              <p>评分、点评数任一项不达标的酒店，直接不进入排序；缺少评分或坐标的酒店也不会被推荐。</p>
+            </div>
+            <div>
+              <span class="method-num">②</span>
+              <h3>再量真实路程</h3>
+              <p>对口碑达标的酒店，计算到同城每家参访单位及默认交通枢纽的驾车距离并求和。默认枢纽可删除或修改。</p>
+            </div>
+            <div>
+              <span class="method-num">③</span>
+              <h3>当前城市独立给答案</h3>
+              <p>同一时间只显示一座城市的工作区；切换城市不会丢失其他城市的数据，也不把跨城长途混进同一份酒店排名。</p>
+            </div>
+          </div>
+          <p class="method-footnote">房价仅为今晚公开最低参考价，不含逐房型实时房价；不包含房态、拥堵、停车与接送成本。所有数据均标注来源；路网不可用时明确显示为“直线估算”，不会冒充驾车距离。</p>
+        </section>
+
+        <section class="results-section" id="results-section" aria-labelledby="results-title" aria-live="polite">
+          <div class="inline-error results-error" id="results-error" role="alert" hidden></div>
+          <section class="hotel-lookup panel" id="hotel-search-panel" aria-labelledby="hotel-search-title">
+            <div class="hotel-lookup-head">
+              <div class="hotel-lookup-copy">
+                <p class="eyebrow"><span>HOTEL LOOKUP</span><i></i><em>指定酒店查距离</em></p>
+                <h2 id="hotel-search-title">想住某一家？<em>直接搜它。</em></h2>
+                <p class="hotel-lookup-desc">输入酒店名称，查看它到当前城市参访单位与交通枢纽的驾车距离。这里不受口碑门槛限制，也不会改变下面的推荐名单。</p>
+              </div>
+              <form class="hotel-search-form" id="hotel-search-form" role="search" autocomplete="off">
+                <div class="hotel-search-field">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.8" cy="7.8" r="4.9"/><path d="M11.5 11.5l3.7 3.7"/></svg>
+                  <input id="hotel-search-input" name="hotel" type="search" maxlength="60" enterkeyhint="search" placeholder="例如：全季酒店(成都金融城双子塔店)" aria-label="输入酒店名称">
+                  <button class="hotel-search-clear" id="hotel-search-clear" type="button" aria-label="清空酒店名称" hidden>
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.4 2.4l7.2 7.2M9.6 2.4L2.4 9.6"/></svg>
+                  </button>
+                </div>
+                <button class="btn btn-primary hotel-search-submit" id="hotel-search-btn" type="submit">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v7.2M5.3 6.6L8 9.3l2.7-2.7M3 11.2v1.6h10v-1.6"/></svg>
+                  <span id="hotel-search-btn-label">查距离</span>
+                </button>
+              </form>
+            </div>
+            <div class="hotel-search-status" id="hotel-search-status" role="status" hidden></div>
+            <div class="hotel-search-results" id="hotel-search-results" hidden></div>
+          </section>
+          <div class="results-empty panel" id="results-empty">
+            <div class="empty-illustration" aria-hidden="true">
+              <svg viewBox="0 0 320 220" fill="none">
+                <circle cx="160" cy="110" r="91" stroke="currentColor" stroke-opacity=".1"/>
+                <circle cx="160" cy="110" r="64" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="3 7"/>
+                <path d="M67 149C92 111 119 128 144 91C165 61 190 78 219 55" stroke="currentColor" stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>
+                <path d="M236 154C218 133 213 111 196 94" stroke="currentColor" stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>
+                <circle cx="67" cy="149" r="7" fill="#2F6660"/>
+                <circle cx="219" cy="55" r="7" fill="#2F6660"/>
+                <circle cx="236" cy="154" r="7" fill="#2F6660"/>
+                <circle cx="196" cy="94" r="29" fill="#D75B3D" fill-opacity=".1"/>
+                <path d="M196 64C184 64 176 73 176 84C176 99 196 116 196 116C196 116 216 99 216 84C216 73 208 64 196 64Z" fill="#D75B3D"/>
+                <circle cx="196" cy="83" r="9" fill="#FFF8EA"/>
+              </svg>
+            </div>
+            <p class="eyebrow centered">YOUR NEXT STAY</p>
+            <h2 id="results-title">先添加参访单位，<br>再让路程替你选酒店。</h2>
+            <p class="empty-desc">在左侧录入当前城市的参访单位，或恢复默认交通枢纽，设置口碑门槛后，栖点会按总路程由近到远给出酒店名单。</p>
+            <div class="empty-steps">
+              <span><b>1</b> 添加单位</span>
+              <i></i>
+              <span><b>2</b> 设定口碑门槛</span>
+              <i></i>
+              <span><b>3</b> 比较酒店名单</span>
+            </div>
+            <button class="btn btn-outline" id="empty-sample-btn" type="button">载入当前城市示例</button>
+          </div>
+
+          <div class="loading-state" id="results-loading" hidden>
+            <div class="loading-head">
+              <span class="route-spinner" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div>
+                <h2>正在识别行程重心</h2>
+                <p id="loading-copy">读取真实酒店、筛选口碑、计算驾车路网…</p>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <span class="skeleton rank"></span>
+              <div class="skeleton-body">
+                <span class="skeleton w-60"></span>
+                <span class="skeleton w-35"></span>
+                <div class="skeleton-chips"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="skeleton-card">
+              <span class="skeleton rank"></span>
+              <div class="skeleton-body">
+                <span class="skeleton w-45"></span>
+                <span class="skeleton w-30"></span>
+                <div class="skeleton-chips"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="results-content" hidden></div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>栖点只整理公开信息，不代办酒店预订。评分、点评数与酒店坐标来自携程公开列表，路网距离来自 OSRM，地址定位、默认交通枢纽坐标与候选池之外的酒店检索来自百度地图公开检索页。请以出行当日酒店官方和导航信息为准。</p>
+      <p class="footer-meta">QIDIAN · LOCAL TOOL · v1.2</p>
+    </footer>
+  </main>
+
+  <dialog class="records-dialog" id="records-dialog" aria-labelledby="records-dialog-title">
+    <div class="records-dialog-top">
+      <div>
+        <p class="eyebrow"><span>RECORDS</span><i></i><em>输入记录</em></p>
+        <h2 id="records-dialog-title">保存的输入记录</h2>
+        <p class="records-dialog-subtitle">记录保存当前城市的参访单位与交通枢纽，存在这台电脑的浏览器里；下次打开仍可载入、切换城市并搜索酒店。</p>
+      </div>
+      <button class="map-dialog-close" id="records-dialog-close" type="button" aria-label="关闭输入记录">×</button>
+    </div>
+    <div class="records-dialog-actions">
+      <button class="btn btn-primary btn-small" id="records-save-current" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7.2L8 10.2l3-3M3 12.5h10"/></svg>
+        保存当前输入
+      </button>
+      <span id="records-current-summary">当前还没有参访单位</span>
+    </div>
+    <div class="records-dialog-body">
+      <div class="records-empty" id="records-empty" hidden>
+        <p>还没有保存的输入记录</p>
+        <small>先在左侧添加参访单位，再点击“保存当前输入”。</small>
+      </div>
+      <div class="records-list" id="records-list"></div>
+    </div>
+    <div class="records-dialog-foot">删除记录不会影响当前已添加的点位；载入记录会用记录中的城市和点位替换对应值，随后立即搜索酒店。</div>
+  </dialog>
+
+  <dialog class="address-dialog" id="address-dialog" aria-labelledby="address-dialog-title">
+    <div class="address-dialog-top">
+      <div>
+        <p class="eyebrow"><span>ADDRESS</span><i></i><em>地址确认</em></p>
+        <h2 id="address-dialog-title">找到多个匹配地址</h2>
+        <p class="address-dialog-subtitle" id="address-dialog-subtitle"></p>
+      </div>
+      <button class="map-dialog-close" id="address-dialog-close" type="button" aria-label="关闭地址选择">×</button>
+    </div>
+    <div class="inline-error address-dialog-warning" id="address-dialog-warning" hidden></div>
+    <div class="address-options" id="address-options"></div>
+    <div class="address-dialog-foot">
+      <p>同名单位、分支机构或园区入口可能出现多个地址，请以实际拜访门牌为准；也可以关闭后输入更完整的单位全称。</p>
+      <button class="text-btn" id="address-dialog-manual" type="button">都不是，手动填写地址</button>
+    </div>
+  </dialog>
+
+  <dialog class="unit-edit-dialog" id="unit-edit-dialog" aria-labelledby="unit-edit-title">
+    <form class="unit-edit-form" id="unit-edit-form" novalidate>
+      <div class="records-dialog-top">
+        <div>
+          <p class="eyebrow"><span>POINT</span><i></i><em>编辑点位</em></p>
+          <h2 id="unit-edit-title">编辑点位</h2>
+          <p class="records-dialog-subtitle" id="unit-edit-subtitle">修改名称、地址或坐标后，会自动重新计算当前城市的酒店排名。</p>
+        </div>
+        <button class="map-dialog-close" id="unit-edit-close" type="button" aria-label="关闭编辑">×</button>
+      </div>
+      <input id="unit-edit-id" type="hidden">
+      <div class="unit-edit-grid">
+        <label class="unit-edit-field unit-edit-wide" for="unit-edit-name">
+          <span>名称</span>
+          <input id="unit-edit-name" type="text" maxlength="80" autocomplete="off">
+        </label>
+        <label class="unit-edit-field unit-edit-wide" for="unit-edit-address">
+          <span>地址</span>
+          <input id="unit-edit-address" type="text" maxlength="140" autocomplete="off">
+        </label>
+        <label class="unit-edit-field" for="unit-edit-kind">
+          <span>点位类型</span>
+          <select id="unit-edit-kind">
+            <option value="unit">参访单位</option>
+            <option value="airport">交通枢纽 · 机场</option>
+            <option value="railway">交通枢纽 · 火车站</option>
+          </select>
+        </label>
+        <label class="unit-edit-field" for="unit-edit-lat">
+          <span>纬度</span>
+          <input id="unit-edit-lat" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="unit-edit-field" for="unit-edit-lng">
+          <span>经度</span>
+          <input id="unit-edit-lng" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+      </div>
+      <div class="inline-error" id="unit-edit-error" role="alert" hidden></div>
+      <div class="unit-edit-foot">
+        <p>坐标使用 WGS84 纬度、经度；可以修改默认交通枢纽，也可以把它改回普通参访单位。</p>
+        <div class="unit-edit-actions">
+          <button class="btn btn-outline btn-small" id="unit-edit-cancel" type="button">取消</button>
+          <button class="btn btn-primary btn-small" id="unit-edit-save" type="submit">保存修改</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="map-dialog" id="map-dialog" aria-labelledby="map-dialog-title">
+    <div class="map-dialog-top">
+      <div>
+        <p class="eyebrow"><span>MAP</span><i></i><em>点位与驾车路线</em></p>
+        <h2 id="map-dialog-title">成都 · 参访与交通地图</h2>
+      </div>
+      <button class="map-dialog-close" id="map-dialog-close" type="button" aria-label="关闭地图">×</button>
+    </div>
+    <div class="map-dialog-layout">
+      <div class="modal-map-wrap">
+        <div id="modal-map" class="modal-map" role="application" aria-label="交互地图：可缩放、可点选酒店与参访单位"></div>
+        <div class="map-tile-warning" id="modal-map-warning" hidden>底图暂不可用，已保留点位和路线</div>
+      </div>
+      <aside class="map-dialog-side" aria-label="地图图例与酒店名单">
+        <div class="map-dialog-legend" id="map-dialog-legend" role="group" aria-label="显示或隐藏地图图标"></div>
+        <p class="map-dialog-hint">点击地图标记查看详情；点击下方酒店可定位并打开该酒店。数字是酒店排名；金色飞机 / 火车图标为参与距离排序的交通枢纽，可删除或修改。</p>
+        <ol class="map-dialog-list" id="map-dialog-list"></ol>
+      </aside>
+    </div>
+    <div class="map-dialog-foot">
+      <span>实线为首选酒店的 OSRM 驾车路线；缺少路线数据时退为虚线直线连接。</span>
+      <span id="map-dialog-source"></span>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

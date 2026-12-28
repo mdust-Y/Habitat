@@ -1,0 +1,44 @@
+{
+  "note": "默认交通枢纽仅作为行程距离的初始参考，用户可以在页面中删除或修改。坐标来自百度地图公开检索结果并转换为 WGS84。",
+  "checked_at": "2026-12-28",
+  "cities": {
+    "chengdu": [
+      {"id": "hub-chengdu-shuangliu-airport", "name": "成都双流国际机场", "address": "四川省成都市双流区机场路", "lat": 30.562224, "lng": 103.949539, "type": "airport"},
+      {"id": "hub-chengdu-tianfu-airport", "name": "成都天府国际机场", "address": "四川省成都市简阳市芦葭镇空港大道", "lat": 30.310609, "lng": 104.443817, "type": "airport"},
+      {"id": "hub-chengdu-station", "name": "成都站", "address": "四川省成都市金牛区站东路1号", "lat": 30.699513, "lng": 104.071089, "type": "railway"},
+      {"id": "hub-chengdu-east-station", "name": "成都东站", "address": "四川省成都市成华区邛崃山路333号", "lat": 30.631382, "lng": 104.138526, "type": "railway"},
+      {"id": "hub-chengdu-south-station", "name": "成都南站", "address": "四川省成都市武侯区桂溪街道天仁北二街", "lat": 30.60866, "lng": 104.066074, "type": "railway"},
+      {"id": "hub-chengdu-west-station", "name": "成都西站", "address": "四川省成都市青羊区金辉路", "lat": 30.687582, "lng": 103.976426, "type": "railway"}
+    ],
+    "mianyang": [
+      {"id": "hub-mianyang-nanjiao-airport", "name": "绵阳南郊机场", "address": "绵阳市涪城区机场东路6号", "lat": 31.430666, "lng": 104.740454, "type": "airport"},
+      {"id": "hub-mianyang-station", "name": "绵阳站", "address": "绵阳市涪城区临园路西段62号", "lat": 31.461329, "lng": 104.71483, "type": "railway"}
+    ],
+    "beijing": [
+      {"id": "hub-beijing-capital-airport", "name": "北京首都国际机场", "address": "北京市朝阳区机场西路", "lat": 40.079105, "lng": 116.595952, "type": "airport"},
+      {"id": "hub-beijing-daxing-airport", "name": "北京大兴国际机场", "address": "北京市大兴区", "lat": 39.512545, "lng": 116.422999, "type": "airport"},
+      {"id": "hub-beijing-station", "name": "北京站", "address": "北京市东城区毛家湾胡同甲13号", "lat": 39.901472, "lng": 116.42143, "type": "railway"},
+      {"id": "hub-beijing-south-station", "name": "北京南站", "address": "北京市丰台区永外大街车站路12号", "lat": 39.863611, "lng": 116.372443, "type": "railway"},
+      {"id": "hub-beijing-west-station", "name": "北京西站", "address": "北京市丰台区莲花池东路118号", "lat": 39.893682, "lng": 116.315496, "type": "railway"}
+    ],
+    "shanghai": [
+      {"id": "hub-shanghai-hongqiao-airport", "name": "上海虹桥国际机场", "address": "上海市长宁区虹桥路2550号", "lat": 31.197803, "lng": 121.332996, "type": "airport"},
+      {"id": "hub-shanghai-pudong-airport", "name": "上海浦东国际机场", "address": "上海市浦东新区祝桥镇迎宾大道6000号", "lat": 31.152208, "lng": 121.800883, "type": "airport"},
+      {"id": "hub-shanghai-hongqiao-station", "name": "上海虹桥站", "address": "上海市闵行区申贵路1500号", "lat": 31.196135, "lng": 121.315895, "type": "railway"},
+      {"id": "hub-shanghai-station", "name": "上海站", "address": "上海市静安区秣陵路303号", "lat": 31.251531, "lng": 121.451456, "type": "railway"},
+      {"id": "hub-shanghai-south-station", "name": "上海南站", "address": "上海市徐汇区沪闵路9001号", "lat": 31.155044, "lng": 121.424543, "type": "railway"}
+    ],
+    "kunming": [
+      {"id": "hub-kunming-changshui-airport", "name": "昆明长水国际机场", "address": "云南省昆明市官渡区长水村", "lat": 25.10345, "lng": 102.930735, "type": "airport"},
+      {"id": "hub-kunming-station", "name": "昆明站", "address": "云南省昆明市官渡区北京路", "lat": 25.018597, "lng": 102.720416, "type": "railway"},
+      {"id": "hub-kunming-south-station", "name": "昆明南站", "address": "云南省昆明市呈贡区联大街328号", "lat": 24.873016, "lng": 102.859801, "type": "railway"}
+    ],
+    "guangzhou": [
+      {"id": "hub-guangzhou-baiyun-airport", "name": "广州白云国际机场", "address": "广州市白云区机场大道888号", "lat": 23.385699, "lng": 113.301907, "type": "airport"},
+      {"id": "hub-guangzhou-station", "name": "广州站", "address": "广东省广州市越秀区环市西路159号", "lat": 23.151376, "lng": 113.252634, "type": "railway"},
+      {"id": "hub-guangzhou-south-station", "name": "广州南站", "address": "广东省广州市番禺区石壁街道石壁村", "lat": 22.991739, "lng": 113.264467, "type": "railway"},
+      {"id": "hub-guangzhou-east-station", "name": "广州东站", "address": "广州市天河区东站路1号", "lat": 23.15247, "lng": 113.320142, "type": "railway"},
+      {"id": "hub-guangzhou-north-station", "name": "广州北站", "address": "广东省广州市花都区站前路1号", "lat": 23.379294, "lng": 113.198556, "type": "railway"}
+    ]
+  }
+}
