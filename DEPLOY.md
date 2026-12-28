@@ -1,54 +1,47 @@
-# 上线到微信：Zeabur（香港 / 新加坡 / 东京）
+# 上线到微信：Render
 
 这个项目需要 **Python 后端**（携程/百度数据、OSRM 路网、今晚房价和报告），不能像 `1-CS2` 那样直接用 GitHub Pages。
 
-当前网络环境中 `render.com` 会连接超时，所以改用 **Zeabur**。项目已准备好 [Dockerfile](Dockerfile)，Zeabur 导入 GitHub 仓库后会自动按 Dockerfile 构建。
+Render 的控制台 `render.com` 在部分网络会连接超时。**部署阶段可以打开香港代理**完成登录、授权和部署；网站上线后运行在 Render 云端，关闭电脑上的代理不会影响服务。
 
-## 免费方案说明
+> 代理只解决“本机打开管理页面”的问题。最终链接能否被微信用户访问，要以**关闭代理后的实际链接**为准。
 
-根据 [Zeabur Free Plan 官方说明](https://zeabur.com/docs/zh-CN/pricing/free-plan)：
+## 部署步骤
 
-- 免费方案不需要信用卡；
-- 服务空闲后会自动休眠，下一次访问唤醒，官方说明是**几秒级冷启动**；
-- 香港、新加坡、东京等亚洲节点更适合微信用户访问。
+1. 在电脑上打开可用的香港代理（只在部署和后续管理时需要）。
+2. 打开 [Render Blueprint 一键部署](https://render.com/deploy?repo=https://github.com/mdust-Y/Habitat)。
+3. 用 GitHub 登录 Render，并授权读取这个公开仓库。
+4. 确认服务名 `qidian-habitat`、实例类型 **Free**、区域 **Singapore**，点击 **Deploy / Apply**。
+5. 等状态变成 **Live**，复制 Render 分配的 `https://...onrender.com` 地址。
+6. **关闭电脑代理**，用无痕窗口和手机流量分别打开这个地址，确认首页、酒店搜索和房价都能用，再发到微信。
 
-免费配额和节点政策可能调整，以 Zeabur 控制台页面为准。
+以后把新代码推到 GitHub `main`，Render 可以自动重新部署。若要查看 Render 日志或修改配置，可能仍需临时开启代理。
 
-## 上线步骤
+## 仓库里的配置
 
-1. 打开 [Zeabur Dashboard](https://zeabur.com/projects)，用 **GitHub 登录**。
-2. 点击 **Create Project / 创建项目**，区域选 **Hong Kong（香港）**，也可以选新加坡或东京等亚洲节点。
-3. 在项目中点击 **Add Service / 添加服务** → **GitHub**。首次使用需要按页面提示给 Zeabur GitHub App 授权，选择仓库 `mdust-Y/Habitat`，分支选 `main`。
-4. Zeabur 会识别仓库根目录的 `Dockerfile` 并开始构建；不需要手动填写安装命令或启动命令。
-5. 等待构建完成，服务状态变成运行中。
-6. 打开服务的 **Networking / 公网访问 / Domains** 页面，点击生成一个公网域名（通常形如 `https://xxx.zeabur.app`）。
-7. 在手机或电脑浏览器打开这个域名，确认能加载首页和酒店名单，再把它复制到微信分享。
+`render.yaml` 已经配置：
 
-以后把新代码推到 GitHub `main`，Zeabur 可以自动重新构建部署。
-
-## Dockerfile 已经配置了什么
-
-- 基础镜像：`python:3.12-slim`
-- 监听地址：`HOST=0.0.0.0`
-- 默认端口：`PORT=8080`；如果 Zeabur 注入自己的 `PORT`，应用会优先使用平台端口
-- `EXPOSE 8080`
-- 非 root 用户运行
-- 不依赖额外 Python 包，项目只使用标准库
-- 健康检查地址：`/api/health`
+- Runtime：Python
+- `plan: free`
+- `region: singapore`
+- 启动命令：`python app.py`
+- `HOST=0.0.0.0`，端口自动使用 Render 注入的 `PORT`
+- 健康检查：`/api/health`
+- 推送到 `main` 后自动部署
 
 ## 微信分享
 
-首页已经包含 `og:title`、`og:description`、`og:image`；封面图是 `web/share-cover.png`，封面和分享地址都会按实际访问域名生成。
+首页已经包含 `og:title`、`og:description`、`og:image`；封面图是 `web/share-cover.png`，封面地址和分享地址都会按实际访问域名生成。
 
 - 微信有缓存：换封面后可以在链接后加 `?v=2` 再发一次。
-- 微信内置浏览器可能限制 CSV / HTML 下载，需要导出时可以点右上角“在浏览器打开”，或直接用电脑浏览器打开同一个链接。
+- Render 免费实例闲置约 15 分钟后会休眠，下一次打开需要等待约 30–60 秒唤醒；这不是代理造成的。
+- 微信内置浏览器可能限制 CSV / HTML 下载，需要导出时请点右上角“在浏览器打开”，或直接用系统浏览器访问同一个链接。
 - 公开链接没有登录，任何拿到链接的人都可以使用；不要高频刷接口。
 
 ## 排查
 
-1. 打开 Zeabur 服务日志，确认构建方式使用了 `Dockerfile`，且启动成功后能看到监听的 8080 端口。
-2. 直接访问 `https://你的域名/api/health`，应返回含 `"ok":true` 的 JSON。
-3. 打不开 `https://你的域名/` 时，先确认服务已运行、公网域名已生成，且没有开启仅内网访问。
-4. 首次访问遇到几秒等待，通常是免费实例从休眠中唤醒；刷新后会恢复。
-5. 如果 GitHub 授权列表里看不到仓库，检查 Zeabur GitHub App 是否只授权了部分仓库，并补充授权 `Habitat`。
-6. 如果后续换平台，只要平台支持 Docker 或能读取 `HOST` / `PORT` 环境变量，现有代码都可以直接运行。
+1. 打不开 `render.com`：开启香港代理后再试；它和成品 `*.onrender.com` 链接不是同一个域名。
+2. 浏览器打开正常但微信里慢：先关闭代理，用手机流量测试实际链接；如果必须开代理才能打开，说明该线路不适合微信传播，需要换托管方式。
+3. 打开 `https://你的域名/api/health`，应返回含 `"ok":true` 的 JSON。
+4. Render 状态不是 Live：打开服务日志，确认服务使用了仓库的 `render.yaml`（Runtime 为 Python，Start Command 为 `python app.py`），且 Blueprint 没有被改成其他启动方式。
+5. 页面能打开但酒店数据异常：检查服务和日志；拉取携程/百度/OSRM 失败时，应用会回退内置快照或直线估算，并在界面标注。
