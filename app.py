@@ -10,7 +10,9 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import posixpath
+import re
 import socket
 import sys
 import threading
@@ -32,7 +34,7 @@ MAX_BODY_BYTES = 1024 * 1024
 
 
 class HotelRequestHandler(BaseHTTPRequestHandler):
-    server_version = "QidianHotelFinder/1.2"
+    server_version = "QidianHotelFinder/1.3"
     protocol_version = "HTTP/1.1"
 
     @property
@@ -171,6 +173,21 @@ class HotelRequestHandler(BaseHTTPRequestHandler):
             self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, f"服务器内部错误：{exc}")
 
     # ------------------------------------------------------------------- static
+    def _public_base_url(self) -> str:
+        """返回当前请求对外的站点地址，用于生成 https 分享卡片元数据。"""
+        host = (
+            self.headers.get("X-Forwarded-Host")
+            or self.headers.get("Host")
+            or "127.0.0.1:8765"
+        ).split(",")[0].strip()
+        scheme = (self.headers.get("X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+        if not scheme:
+            local_host = host.startswith(("127.0.0.1", "localhost", "[::1]", "::1"))
+            scheme = "http" if local_host else "https"
+        if scheme not in ("http", "https") or not re.fullmatch(r"[A-Za-z0-9.\-:\[\]]+", host):
+            scheme, host = "http", "127.0.0.1:8765"
+        return f"{scheme}://{host}"
+
     def _serve_static(self, url_path: str, *, head_only: bool = False) -> None:
         raw_path = urllib.parse.unquote(url_path)
         normalized = posixpath.normpath(raw_path).lstrip("/")
@@ -202,6 +219,12 @@ class HotelRequestHandler(BaseHTTPRequestHandler):
         except OSError:
             self._send_bytes(HTTPStatus.INTERNAL_SERVER_ERROR, b"Cannot read file", "text/plain; charset=utf-8")
             return
+        if normalized == "index.html":
+            try:
+                text = content.decode("utf-8").replace("__PUBLIC_BASE_URL__", self._public_base_url())
+                content = text.encode("utf-8")
+            except UnicodeDecodeError:
+                pass
         self._send_bytes(HTTPStatus.OK, content, content_type, cache_control="no-cache")
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -231,8 +254,12 @@ def _choose_port(host: str, preferred: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="栖点 · 多城市企业参访酒店决策工具")
-    parser.add_argument("--host", default="127.0.0.1", help="监听地址（默认仅本机）")
-    parser.add_argument("--port", type=int, default=8765, help="起始端口（默认 8765）")
+    parser.add_argument("--host", default=os.environ.get("HOST") or "127.0.0.1", help="监听地址（默认仅本机）")
+    try:
+        env_port = int(os.environ.get("PORT") or "8765")
+    except ValueError:
+        env_port = 8765
+    parser.add_argument("--port", type=int, default=env_port, help="起始端口（默认 8765）")
     parser.add_argument("--open", action="store_true", help="启动后自动打开默认浏览器")
     args = parser.parse_args()
 
@@ -242,7 +269,8 @@ def main() -> int:
     except (AttributeError, ValueError):
         pass
 
-    port = _choose_port(args.host, args.port)
+    # 云端平台会注入固定 PORT，必须原样监听；本地启动仍自动避让占用端口。
+    port = args.port if os.environ.get("PORT") else _choose_port(args.host, args.port)
     service = HotelService(BASE_DIR)
     server = QidianServer((args.host, port), service)
     url = f"http://{args.host}:{port}/"

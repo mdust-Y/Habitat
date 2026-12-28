@@ -3,9 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="栖点：在北京、上海、广州、昆明、成都、绵阳六座城市中切换工作城市，输入参访单位并加入默认交通枢纽，先筛酒店口碑，再按真实驾车路程由近到远推荐酒店。">
+  <meta name="description" content="栖点：在成都、绵阳、北京、上海、昆明、广州六城切换工作城市，输入参访单位并加入交通枢纽，按酒店口碑与加权真实驾车距离推荐住宿；支持节点权重、地图、今晚房价、CSV 和行程报告。">
   <meta name="theme-color" content="#f3efe6">
-  <title>栖点 · 多城市企业参访酒店决策</title>
+  <title>栖点 · 六城企业参访酒店决策</title>
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="栖点">
+  <meta property="og:title" content="栖点 · 把酒店，选在行程的重心">
+  <meta property="og:description" content="输入参访单位和交通枢纽，按口碑与加权真实驾车距离筛选酒店；支持六城切换、节点权重、地图、今晚房价和行程报告。">
+  <meta property="og:url" content="__PUBLIC_BASE_URL__/">
+  <meta property="og:image" content="__PUBLIC_BASE_URL__/share-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="400">
+  <meta property="og:image:alt" content="栖点 · 把酒店，选在行程的重心">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="__PUBLIC_BASE_URL__/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/styles.css">
@@ -33,7 +46,7 @@
         </span>
       </a>
       <div class="topbar-right">
-        <span class="service-pill" id="service-pill"><i></i><span>本地服务已连接</span></span>
+        <span class="service-pill" id="service-pill"><i></i><span>服务已连接</span></span>
         <button class="text-btn top-help" id="help-btn" type="button" aria-expanded="false" aria-controls="method-panel">排序说明</button>
       </div>
     </div>
@@ -398,7 +411,7 @@
 
     <footer class="site-footer">
       <p>栖点只整理公开信息，不代办酒店预订。评分、点评数与酒店坐标来自携程公开列表，路网距离来自 OSRM，地址定位、默认交通枢纽坐标与候选池之外的酒店检索来自百度地图公开检索页。请以出行当日酒店官方和导航信息为准。</p>
-      <p class="footer-meta">QIDIAN · LOCAL TOOL · v1.2</p>
+      <p class="footer-meta">QIDIAN · STAY NEAR · v1.3</p>
     </footer>
   </main>
 

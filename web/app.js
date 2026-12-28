@@ -37,6 +37,7 @@
     "正在计算酒店到参访单位与交通枢纽的驾车距离…",
     "整理当前城市的住宿名单…",
   ];
+  const IS_LOCAL_HOST = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
   const TILE_PROVIDERS = {
     osm: {
       id: "osm",
@@ -288,7 +289,9 @@
         throw new Error("请求超时，请检查网络后重试");
       }
       if (error instanceof TypeError) {
-        throw new Error("无法连接本地服务，请确认启动窗口仍在运行");
+        throw new Error(IS_LOCAL_HOST
+          ? "无法连接本地服务，请确认启动窗口仍在运行"
+          : "无法连接在线服务，请检查网络后重试");
       }
       throw error;
     } finally {
@@ -1083,13 +1086,14 @@
     try {
       const health = await api("/api/health", { timeout: 8000 });
       els.servicePill.classList.remove("is-offline");
-      els.servicePill.querySelector("span").textContent = "本地服务已连接";
+      els.servicePill.querySelector("span").textContent = IS_LOCAL_HOST ? "本地服务已连接" : "在线服务已连接";
+      const runtimeLabel = IS_LOCAL_HOST ? "本地运行" : "在线服务运行中";
       els.servicePill.title = health.snapshot && health.snapshot.generatedAt
-        ? `本地运行；内置快照生成于 ${formatDateTime(health.snapshot.generatedAt)}`
-        : "本地运行";
+        ? `${runtimeLabel}；内置快照生成于 ${formatDateTime(health.snapshot.generatedAt)}`
+        : runtimeLabel;
     } catch (error) {
       els.servicePill.classList.add("is-offline");
-      els.servicePill.querySelector("span").textContent = "本地服务未连接";
+      els.servicePill.querySelector("span").textContent = IS_LOCAL_HOST ? "本地服务未连接" : "在线服务未连接";
       els.servicePill.title = error.message;
     }
   }
